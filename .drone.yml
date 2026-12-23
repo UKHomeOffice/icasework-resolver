@@ -47,8 +47,6 @@ steps:
         path: /root/.dockersock
     when:
       event: [push, pull_request]
-    depends_on:
-      - clone_repos
       
   - name: linting
     pull: if-not-exists
@@ -106,7 +104,6 @@ steps:
       event: [push, pull_request]
     depends_on:
       - build_image
-      - clone_repos
 
   - name: cron_build_image
     image: 340268328991.dkr.ecr.eu-west-2.amazonaws.com/acp/dind
@@ -131,8 +128,6 @@ steps:
     when:
       cron: security_scans
       event: cron
-    depends_on:
-      - cron_clone_repos
 
   - name: cron_trivy_scan_node_packages
     image: 340268328991.dkr.ecr.eu-west-2.amazonaws.com/acp/trivy/client:latest
@@ -151,7 +146,6 @@ steps:
         - failure
     depends_on:
       - cron_build_image
-      - cron_clone_repos
 
   # Slack notification upon a CRON job fail
   - name: cron_notify_slack_tear_down_pr_envs
